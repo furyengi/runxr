@@ -1,0 +1,27 @@
+steps:
+
+  - name: Install dependencies
+    run: |
+      if [ -f requirements.txt ]; then
+        echo "Installing via requirements.txt"
+        pip install -r requirements.txt
+
+      elif [ -f pyproject.toml ]; then
+        echo "Installing via pyproject.toml"
+        pip install .
+
+      elif [ -f setup.py ]; then
+        echo "Installing via setup.py"
+        pip install .
+
+      else
+        echo "No dependency file found — skipping"
+      fi
+
+  - name: Run tests
+    run: |
+      if [ -d tests ]; then
+        pytest
+      else
+        echo "No tests directory — skipping"
+      fi
