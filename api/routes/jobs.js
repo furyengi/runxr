@@ -1,5 +1,5 @@
 import express from "express";
-import { getNextJob, markRunning, markDone, getAllJobs } from "../services/jobStore.js";
+import { getNextJob, markRunning, markDone, markFailed, getAllJobs } from "../services/jobStore.js";
 
 const router = express.Router();
 
@@ -16,6 +16,11 @@ router.get("/next", (req, res) => {
 
 router.post("/:id/done", (req, res) => {
   markDone(parseInt(req.params.id));
+  res.sendStatus(200);
+});
+
+router.post("/:id/failed", (req, res) => {
+  markFailed(parseInt(req.params.id));
   res.sendStatus(200);
 });
 

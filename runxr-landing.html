@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Runxr — CI/CD Automation Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e0e;
+      --bg2: #111;
+      --surface: #161616;
+      --surface2: #1c1c1c;
+      --border: #222;
+      --border2: #2e2e2e;
+      --red: #ff2d4e;
+      --red-dim: rgba(255,45,78,0.12);
+      --red-glow: rgba(255,45,78,0.25);
+      --green: #00e57a;
+      --yellow: #ffc14a;
+      --blue: #4f9eff;
+      --text: #f0f0f0;
+      --text2: #888;
+      --text3: #444;
+      --display: 'Bebas Neue', sans-serif;
+      --body: 'Archivo', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--body); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px; height: 58px;
+      background: rgba(14,14,14,0.92); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--display); font-size: 22px;
+      letter-spacing: 3px; color: var(--text); text-decoration: none;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 28px; list-style: none; }
+
+    .nav-links a {
+      font-family: var(--mono); font-size: 12px; color: var(--text2);
+      text-decoration: none; letter-spacing: 0.5px; transition: color 0.2s;
+      display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-hamburger { display: none; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center; padding: 100px 48px 60px; gap: 52px;
+      position: relative; overflow: hidden;
+    }
+
+    .hero::before {
+      content: ''; position: absolute; top: -80px; right: -80px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(255,45,78,0.11) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-label {
+      display: flex; align-items: center; gap: 12px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 3px;
+      color: var(--red); text-transform: uppercase; margin-bottom: 18px;
+    }
+    .hero-label-line { width: 28px; height: 1px; background: var(--red); flex-shrink: 0; }
+
+    .hero-title { font-family: var(--display); font-size: clamp(80px, 10vw, 148px); line-height: 0.92; letter-spacing: 2px; }
+    .hero-title .dim { color: var(--text3); }
+    .hero-title .white { color: var(--text); }
+    .hero-title .red { color: var(--red); }
+
+    .hero-desc { font-size: 15px; font-weight: 300; color: var(--text2); line-height: 1.8; max-width: 420px; margin: 28px 0 36px; }
+
+    .hero-actions { display: flex; gap: 12px; align-items: center; }
+
+    .btn-red {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      background: var(--red); color: #fff;
+      font-family: var(--mono); font-size: 12px; font-weight: 500;
+      padding: 13px 24px; border-radius: 6px; text-decoration: none;
+      transition: all 0.2s; white-space: nowrap; line-height: 1;
+    }
+    .btn-red:hover { box-shadow: 0 0 28px var(--red-glow); transform: translateY(-2px); }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      background: transparent; color: var(--text2);
+      font-family: var(--mono); font-size: 12px;
+      padding: 13px 24px; border-radius: 6px; text-decoration: none;
+      border: 1px solid var(--border2); transition: all 0.2s; white-space: nowrap; line-height: 1;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--text3); }
+
+    /* ── TERMINAL ── */
+    .terminal {
+      background: #0d1117; border: 1px solid var(--border2); border-radius: 12px; overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+      font-family: var(--mono);
+    }
+
+    .terminal-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; background: #161b22; border-bottom: 1px solid #21262d;
+    }
+    .terminal-dots { display: flex; gap: 7px; }
+    .tdot { width: 10px; height: 10px; border-radius: 50%; }
+    .tdot.r { background: #ff5f57; } .tdot.y { background: #febc2e; } .tdot.g { background: #28c840; }
+    .terminal-url { font-size: 11px; color: #484f58; letter-spacing: 0.3px; }
+
+    .terminal-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px 10px; border-bottom: 1px solid #21262d;
+    }
+    .tm-repo { font-size: 13px; font-weight: 600; color: #e6edf3; }
+    .tm-branch { font-size: 11px; color: #484f58; margin-top: 3px; }
+    .tm-branch span { color: #8b949e; }
+    .tm-status {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 11px; padding: 5px 12px; border-radius: 20px;
+      border: 1px solid #30363d; color: #8b949e; background: #161b22;
+      transition: all 0.4s;
+    }
+    .tm-status.running { color: var(--yellow); border-color: rgba(255,193,74,0.4); background: rgba(255,193,74,0.07); }
+    .tm-status.success { color: var(--green); border-color: rgba(0,229,122,0.4); background: rgba(0,229,122,0.07); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .tm-status.running .status-dot { animation: pulse 1.2s ease infinite; }
+
+    .log-area { min-height: 280px; overflow: hidden; }
+
+    .log-row {
+      display: grid; grid-template-columns: 90px 1fr;
+      padding: 0; opacity: 0;
+      animation: rowIn 0.2s ease forwards;
+    }
+    .log-row.hl { background: rgba(255,193,74,0.06); }
+
+    @keyframes rowIn { from{opacity:0;transform:translateY(3px)} to{opacity:1;transform:none} }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    .log-ts { font-size: 11px; color: #30363d; padding: 3px 0 3px 16px; line-height: 22px; white-space: nowrap; user-select: none; }
+    .log-msg { font-size: 12px; color: #8b949e; padding: 3px 16px 3px 0; line-height: 22px; }
+    .log-msg .c-red { color: var(--red); }
+    .log-msg .c-green { color: var(--green); }
+    .log-msg .c-yellow { color: var(--yellow); }
+    .log-msg .c-blue { color: #79c0ff; }
+    .log-msg .c-white { color: #e6edf3; }
+    .log-msg .c-dim { color: #30363d; }
+
+    .t-cursor { display:inline-block; width:6px; height:12px; background:var(--red); vertical-align:middle; margin-left:2px; animation:blink 1s step-end infinite; }
+
+    /* ── DIVIDER ── */
+    .divider { height: 1px; background: var(--border); }
+
+    /* ── STATS ── */
+    .stats-bar { display: grid; grid-template-columns: repeat(4,1fr); border-bottom: 1px solid var(--border); }
+    .stat { padding: 40px 36px; border-right: 1px solid var(--border); }
+    .stat:last-child { border-right: none; }
+    .stat-icon { font-size: 18px; color: var(--red); margin-bottom: 10px; }
+    .stat-num { font-family: var(--display); font-size: 54px; color: var(--text); line-height: 1; margin-bottom: 6px; }
+    .stat-num .r { color: var(--red); }
+    .stat-label { font-family: var(--mono); font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 2px; }
+
+    /* ── SHARED SECTION ── */
+    .section-eyebrow {
+      display: flex; align-items: center; gap: 12px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 3px;
+      color: var(--red); text-transform: uppercase; margin-bottom: 18px;
+    }
+    .eyebrow-line { width: 28px; height: 1px; background: var(--red); flex-shrink: 0; }
+
+    .section-title { font-family: var(--display); font-size: clamp(42px, 5vw, 72px); letter-spacing: 1px; line-height: 1; color: var(--text); margin-bottom: 16px; }
+    .section-title .dim { color: var(--text3); }
+    .section-title .red { color: var(--red); }
+
+    .section-sub { font-size: 15px; color: var(--text2); font-weight: 300; max-width: 460px; line-height: 1.8; margin-bottom: 56px; }
+
+    /* ── HOW IT WORKS ── */
+    .how-section { padding: 100px 48px; max-width: 1200px; margin: 0 auto; }
+
+    .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .step { background: var(--bg2); padding: 40px 32px; transition: background 0.3s; position: relative; }
+    .step:hover { background: var(--surface); }
+    .step::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--red); transform:scaleX(0); transition:transform 0.3s; transform-origin:left; }
+    .step:hover::before { transform:scaleX(1); }
+    .step-num { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 24px; }
+    .step-icon { width: 52px; height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 18px; background: var(--surface2); border: 1px solid var(--border2); color: var(--text2); transition: all 0.3s; }
+    .step:hover .step-icon { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+    .step-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    .step-desc { font-size: 14px; color: var(--text2); line-height: 1.75; font-weight: 300; }
+
+    /* ── PIPELINE ── */
+    .pipeline-section { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 100px 48px; }
+    .pipeline-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+
+    .yaml-card { background: #111; border: 1px solid var(--border2); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    .yaml-bar { display: flex; align-items: center; gap: 7px; padding: 12px 18px; background: #151515; border-bottom: 1px solid var(--border); }
+    .ydot { width: 9px; height: 9px; border-radius: 50%; }
+    .yaml-file { font-family: var(--mono); font-size: 11px; color: var(--text2); margin-left: 8px; display: inline-flex; align-items: center; gap: 6px; }
+    .yaml-file svg, .yaml-file i { color: var(--green); }
+    .yaml-body { padding: 24px 26px; font-family: var(--mono); font-size: 13px; line-height: 2.1; }
+    .yk{color:var(--blue)} .yv{color:var(--green)} .ys{color:var(--yellow)} .yc{color:#444}
+
+    /* ── FEATURES ── */
+    .features-section { padding: 100px 48px; max-width: 1200px; margin: 0 auto; }
+    .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px 12px 0 0; overflow: hidden; }
+    .features-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-top: none; border-radius: 0 0 12px 12px; overflow: hidden; }
+    .feat { background: var(--bg2); padding: 36px 32px; transition: background 0.3s; position: relative; overflow: hidden; }
+    .feat:hover { background: var(--surface); }
+    .feat::after { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--red),transparent); opacity:0; transition:opacity 0.3s; }
+    .feat:hover::after { opacity:1; }
+    .feat-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 17px; color: var(--text2); margin-bottom: 18px; transition: all 0.3s; }
+    .feat:hover .feat-icon { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+    .feat-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .feat-desc { font-size: 13px; color: var(--text2); line-height: 1.8; font-weight: 300; }
+
+    /* ── ROADMAP ── */
+    .roadmap-section { background: var(--bg2); border-top: 1px solid var(--border); padding: 100px 48px; }
+    .roadmap-inner { max-width: 1200px; margin: 0 auto; }
+    .roadmap-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-top: 56px; }
+    .roadmap-item { display: flex; align-items: center; gap: 14px; padding: 18px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; transition: border-color 0.2s; }
+    .roadmap-item:hover { border-color: var(--border2); }
+    .roadmap-item.done { border-color: rgba(0,229,122,0.15); }
+    .roadmap-item.done:hover { border-color: rgba(0,229,122,0.3); }
+    .roadmap-check { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+    .roadmap-check.done { background: rgba(0,229,122,0.1); border: 1px solid rgba(0,229,122,0.3); color: var(--green); }
+    .roadmap-check.todo { background: var(--surface2); border: 1px solid var(--border2); color: var(--text3); }
+    .roadmap-label { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text2); }
+    .roadmap-item.done .roadmap-label { color: var(--text); }
+    .roadmap-label i { width: 14px; text-align: center; }
+
+    /* ── FOOTER ── */
+    footer { padding: 36px 48px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 16px; }
+    .footer-logo { font-family: var(--display); font-size: 20px; letter-spacing: 3px; color: var(--text2); }
+    .footer-links { display: flex; gap: 24px; list-style: none; }
+    .footer-links a { font-family: var(--mono); font-size: 11px; color: var(--text3); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text2); }
+    .footer-copy { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+
+    /* ══════════════════════════════
+       RESPONSIVE — tablet ≤ 1024px
+    ══════════════════════════════ */
+    @media (max-width: 1024px) {
+      nav { padding: 0 28px; }
+      .nav-hamburger { display: none; }
+
+      .hero { grid-template-columns: 1fr; padding: 90px 28px 56px; }
+      .hero::before { width: 360px; height: 360px; }
+
+      .stats-bar { grid-template-columns: repeat(2,1fr); }
+      .stat:nth-child(2) { border-right: none; }
+      .stat:nth-child(3),
+      .stat:nth-child(4) { border-top: 1px solid var(--border); }
+      .stat:nth-child(4) { border-right: none; }
+
+      .how-section, .features-section { padding: 80px 28px; }
+      .steps { grid-template-columns: 1fr; }
+
+      .pipeline-section { padding: 80px 28px; }
+      .pipeline-inner { grid-template-columns: 1fr; gap: 48px; }
+
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .features-bottom { grid-template-columns: 1fr 1fr; }
+
+      .roadmap-section { padding: 80px 28px; }
+      .roadmap-grid { grid-template-columns: 1fr; }
+
+      footer { padding: 28px; }
+    }
+
+    /* ══════════════════════════════
+       RESPONSIVE — mobile ≤ 640px
+    ══════════════════════════════ */
+    @media (max-width: 640px) {
+      nav { padding: 0 20px; }
+      .nav-links { gap: 16px; }
+
+      .hero { padding: 80px 20px 48px; gap: 36px; }
+      .hero-title { font-size: clamp(60px, 17vw, 96px); }
+      .hero-desc { font-size: 14px; }
+      .hero-actions { flex-direction: column; align-items: flex-start; width: 100%; }
+      .btn-red, .btn-ghost { width: 100%; justify-content: center; padding: 14px 20px; }
+
+      .terminal-body { font-size: 11px; padding: 14px 16px; }
+      .terminal-name { display: none; }
+
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .stat { padding: 28px 20px; }
+      .stat-num { font-size: 42px; }
+
+      .how-section, .features-section { padding: 60px 20px; }
+      .pipeline-section, .roadmap-section { padding: 60px 20px; }
+
+      .features-grid { grid-template-columns: 1fr; border-radius: 12px 12px 0 0; }
+      .features-bottom { grid-template-columns: 1fr; border-radius: 0 0 12px 12px; }
+
+      .section-title { font-size: clamp(36px, 10vw, 54px); }
+
+      footer { flex-direction: column; align-items: flex-start; padding: 24px 20px; }
+      .footer-copy { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">RUNXR</a>
+  <ul class="nav-links">
+    <li><a href="https://github.com/furyengi/runxr/blob/main/README.md" target="_blank">Docs</a></li>
+    <li><a href="http://localhost:4000" target="_blank">Dashboard</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-label">
+      <div class="hero-label-line"></div>
+      <i class="fa-solid fa-bolt"></i> CI/CD Automation Engine
+    </div>
+    <div class="hero-title">
+      <div class="dim">BUILD.</div>
+      <div class="white">TEST.</div>
+      <div class="red">SHIP.</div>
+    </div>
+    <p class="hero-desc">A self-hosted CI/CD runner engineered from scratch — orchestrates builds, tests, and deployments with zero vendor dependency.</p>
+    <div class="hero-actions">
+      <a href="https://github.com/login/oauth/authorize" class="btn-red">
+        <i class="fa-brands fa-github"></i> Login with GitHub
+      </a>
+      <a href="https://github.com/furyengi/runxr" target="_blank" class="btn-ghost">
+        <i class="fa-solid fa-code"></i> Code
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="terminal">
+      <div class="terminal-topbar">
+        <div class="terminal-dots">
+          <div class="tdot r"></div><div class="tdot y"></div><div class="tdot g"></div>
+        </div>
+        <span class="terminal-url">runxr.app/jobs/7</span>
+        <span style="width:56px"></span>
+      </div>
+      <div class="terminal-meta">
+        <div>
+          <div class="tm-repo">runxr-test</div>
+          <div class="tm-branch">main branch &middot; <span>Node.js 22</span></div>
+        </div>
+        <div id="tm-status" class="tm-status running">
+          <div class="status-dot"></div>
+          <span id="tm-status-text">Running</span>
+        </div>
+      </div>
+      <div class="log-area" id="log-area"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+    <div class="stat-num">2<span class="r">h</span></div>
+    <div class="stat-label">To build v1</div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon"><i class="fa-solid fa-link-slash"></i></div>
+    <div class="stat-num">0</div>
+    <div class="stat-label">Vendor dependencies</div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon"><i class="fa-solid fa-cubes"></i></div>
+    <div class="stat-num">3</div>
+    <div class="stat-label">Core components</div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon"><i class="fa-solid fa-infinity"></i></div>
+    <div class="stat-num">&#x221e;</div>
+    <div class="stat-label">Repos connectable</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="section-eyebrow"><div class="eyebrow-line"></div><i class="fa-solid fa-diagram-project"></i> How it works</div>
+  <h2 class="section-title">THREE PARTS.<br/><span class="dim">ONE</span> <span class="red">PIPELINE.</span></h2>
+  <p class="section-sub">Push code to GitHub. Runxr takes it from there — clone, execute, report. No setup beyond a YAML file.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">Step 01</div>
+      <div class="step-icon"><i class="fa-brands fa-github"></i></div>
+      <div class="step-title">GitHub Webhook</div>
+      <p class="step-desc">Push code and GitHub fires a POST to the Runxr API. Your repo URL and branch get parsed and a new build job is instantly queued.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">Step 02</div>
+      <div class="step-icon"><i class="fa-solid fa-robot"></i></div>
+      <div class="step-title">Runner Agent</div>
+      <p class="step-desc">A Python agent polls the API every 5 seconds. It claims the job, clones the repo, reads your <code style="font-family:var(--mono);color:var(--red);font-size:12px">runxr.yml</code>, and executes each step.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">Step 03</div>
+      <div class="step-icon"><i class="fa-solid fa-chart-line"></i></div>
+      <div class="step-title">Live Dashboard</div>
+      <p class="step-desc">Every log line streams back to the API in real time. The dashboard shows status, full logs, and build history — auto-refreshing every 5 seconds.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section class="pipeline-section" id="pipeline">
+  <div class="pipeline-inner">
+    <div>
+      <div class="section-eyebrow"><div class="eyebrow-line"></div><i class="fa-solid fa-file-code"></i> Pipeline config</div>
+      <h2 class="section-title">YOUR STEPS.<br/><span class="dim">YOUR</span> <span class="red">RULES.</span></h2>
+      <p class="section-sub" style="margin-bottom:0">Drop a <code style="font-family:var(--mono);color:var(--red);font-size:13px">runxr.yml</code> into any repo. Define install, test, build, deploy — any shell command runs as a step. Runxr reads it, executes it, reports back.</p>
+    </div>
+
+    <div class="yaml-card">
+      <div class="yaml-bar">
+        <div class="ydot" style="background:#ff5f57"></div>
+        <div class="ydot" style="background:#febc2e"></div>
+        <div class="ydot" style="background:#28c840"></div>
+        <span class="yaml-file"><i class="fa-solid fa-file-code"></i> runxr.yml</span>
+      </div>
+      <div class="yaml-body">
+        <span class="yc"># Runxr pipeline config</span><br/>
+        <span class="yk">steps</span>:<br/>
+        &nbsp;&nbsp;- <span class="yk">name</span>: <span class="ys">Install dependencies</span><br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="yk">run</span>: <span class="yv">npm install</span><br/><br/>
+        &nbsp;&nbsp;- <span class="yk">name</span>: <span class="ys">Run tests</span><br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="yk">run</span>: <span class="yv">npm test</span><br/><br/>
+        &nbsp;&nbsp;- <span class="yk">name</span>: <span class="ys">Build for production</span><br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="yk">run</span>: <span class="yv">npm run build</span><br/><br/>
+        &nbsp;&nbsp;- <span class="yk">name</span>: <span class="ys">Deploy</span><br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="yk">run</span>: <span class="yv">./scripts/deploy.sh</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-eyebrow"><div class="eyebrow-line"></div><i class="fa-solid fa-layer-group"></i> Features</div>
+  <h2 class="section-title">BUILT DIFFERENT.<br/><span class="dim">WORKS</span> <span class="red">THE SAME.</span></h2>
+  <p class="section-sub">No CI framework. Just Node.js, Python, and code you actually own and understand.</p>
+
+  <div class="features-grid">
+    <div class="feat">
+      <div class="feat-icon"><i class="fa-brands fa-github"></i></div>
+      <div class="feat-title">GitHub Webhooks</div>
+      <p class="feat-desc">Real webhook integration. Push code and your pipeline triggers instantly — no polling, no manual triggers.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon"><i class="fa-solid fa-file-code"></i></div>
+      <div class="feat-title">YAML Pipelines</div>
+      <p class="feat-desc">Define any shell command as a step. Install, test, build, or deploy — it all runs in sequence, automatically.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon"><i class="fa-solid fa-tower-broadcast"></i></div>
+      <div class="feat-title">Log Streaming</div>
+      <p class="feat-desc">Every output line captured and sent back to the API. Full visibility into every step of every build.</p>
+    </div>
+  </div>
+  <div class="features-bottom">
+    <div class="feat">
+      <div class="feat-icon"><i class="fa-solid fa-gauge-high"></i></div>
+      <div class="feat-title">Live Dashboard</div>
+      <p class="feat-desc">Web UI showing all jobs, their status, logs and branch info. Auto-refreshes every 5 seconds so you never miss a build.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+      <div class="feat-title">Zero black boxes</div>
+      <p class="feat-desc">The entire system was built from scratch — API, runner, dashboard, webhooks, log streaming. Every line is yours.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="roadmap-section" id="roadmap">
+  <div class="roadmap-inner">
+    <div class="section-eyebrow"><div class="eyebrow-line"></div><i class="fa-solid fa-map"></i> Roadmap</div>
+    <h2 class="section-title">WHAT'S <span class="red">NEXT.</span></h2>
+    <p class="section-sub">Runxr is actively being built. Here's what's shipped and what's coming.</p>
+
+    <div class="roadmap-grid">
+      <div class="roadmap-item done">
+        <div class="roadmap-check done"><i class="fa-solid fa-check"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-circle-dot" style="color:var(--green)"></i> Job queue + runner polling</div>
+      </div>
+      <div class="roadmap-item done">
+        <div class="roadmap-check done"><i class="fa-solid fa-check"></i></div>
+        <div class="roadmap-label"><i class="fa-brands fa-github" style="color:var(--green)"></i> GitHub webhook integration</div>
+      </div>
+      <div class="roadmap-item done">
+        <div class="roadmap-check done"><i class="fa-solid fa-check"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-file-code" style="color:var(--green)"></i> YAML pipeline execution</div>
+      </div>
+      <div class="roadmap-item done">
+        <div class="roadmap-check done"><i class="fa-solid fa-check"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-tower-broadcast" style="color:var(--green)"></i> Log streaming to API</div>
+      </div>
+      <div class="roadmap-item done">
+        <div class="roadmap-check done"><i class="fa-solid fa-check"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-gauge-high" style="color:var(--green)"></i> Live dashboard</div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-check todo"><i class="fa-solid fa-clock"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-triangle-exclamation" style="color:var(--text3)"></i> Failed job detection</div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-check todo"><i class="fa-solid fa-clock"></i></div>
+        <div class="roadmap-label"><i class="fa-brands fa-docker" style="color:var(--text3)"></i> Docker isolated builds</div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-check todo"><i class="fa-solid fa-clock"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-database" style="color:var(--text3)"></i> Persistent database</div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-check todo"><i class="fa-solid fa-clock"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-bell" style="color:var(--text3)"></i> Slack / email notifications</div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-check todo"><i class="fa-solid fa-clock"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-users" style="color:var(--text3)"></i> Multi-user auth + teams</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">RUNXR</div>
+  <ul class="footer-links">
+    <li><a href="https://github.com/furyengi/runxr" target="_blank"><i class="fa-brands fa-github"></i> GitHub</a></li>
+    <li><a href="https://github.com/furyengi/runxr/blob/main/README.md" target="_blank"><i class="fa-solid fa-book"></i> Docs</a></li>
+    <li><a href="https://github.com/furyengi" target="_blank"><i class="fa-solid fa-user"></i> @furyengi</a></li>
+  </ul>
+  <div class="footer-copy">Built by furyengi &middot; 2025</div>
+</footer>
+
+<script>
+  const logArea = document.getElementById('log-area');
+  const statusEl = document.getElementById('tm-status');
+  const statusText = document.getElementById('tm-status-text');
+
+  // Each entry: [timestamp, html_message, highlight?, delay_after_ms]
+  const entries = [
+    ['00:00.000', 'Starting deployment of <span class="c-white">runxr-test</span>', false, 400],
+    ['00:00.120', '<span class="c-red">git clone</span> — Cloning repository...', false, 600],
+    ['00:00.880', 'Clone complete', false, 200],
+    ['00:01.100', 'Detected framework: <span class="c-blue">Node.js 22 / Express</span>', false, 300],
+    ['00:01.400', '<span class="c-red">npm install</span> — Installing dependencies...', false, 1200],
+    ['00:02.600', 'npm install completed <span class="c-dim">(847 packages)</span>', false, 200],
+    ['00:02.820', '<span class="c-yellow">npm warn</span> deprecated inflight@1.0.6', true, 300],
+    ['00:03.100', 'Reading <span class="c-blue">runxr.yml</span> pipeline config', false, 200],
+    ['00:03.300', 'Running step 1/4 — <span class="c-white">install</span>', false, 200],
+    ['00:03.500', 'Step 1/4 complete', false, 300],
+    ['00:03.800', 'Running step 2/4 — <span class="c-white">test</span>', false, 700],
+    ['00:04.500', 'Test suite: <span class="c-green">24/24 passed</span> (1.8s)', false, 200],
+    ['00:04.700', 'Step 2/4 complete', false, 300],
+    ['00:05.000', 'Running step 3/4 — <span class="c-white">lint</span>', false, 400],
+    ['00:05.400', 'Lint: <span class="c-green">0 errors, 0 warnings</span>', false, 200],
+    ['00:05.600', 'Step 3/4 complete', false, 300],
+    ['00:05.900', 'Running step 4/4 — <span class="c-white">build</span>', false, 800],
+    ['00:06.700', 'Build compiled successfully', false, 200],
+    ['00:06.900', 'Step 4/4 complete', false, 300],
+    ['00:07.200', 'Uploading build artifacts...', false, 500],
+    ['00:07.700', 'All steps passed', false, 200],
+    ['00:07.900', '<span class="c-green">Deployment complete</span> — 7.9s total', false, 0],
+  ];
+
+  let i = 0;
+
+  function addRow(ts, msg, highlight) {
+    const row = document.createElement('div');
+    row.className = 'log-row' + (highlight ? ' hl' : '');
+    row.innerHTML = `<div class="log-ts">${ts}</div><div class="log-msg">${msg}</div>`;
+    logArea.appendChild(row);
+  }
+
+  function run() {
+    if (i < entries.length) {
+      const [ts, msg, hl, delay] = entries[i];
+      addRow(ts, msg, hl);
+      i++;
+      // mark done on last line
+      if (i === entries.length) {
+        statusEl.className = 'tm-status success';
+        statusText.textContent = 'Success';
+      }
+      setTimeout(run, delay + 80);
+    } else {
+      // pause then restart
+      setTimeout(() => {
+        logArea.innerHTML = '';
+        statusEl.className = 'tm-status running';
+        statusText.textContent = 'Running';
+        i = 0;
+        run();
+      }, 3000);
+    }
+  }
+
+  setTimeout(run, 600);
+</script>
+</body>
+</html>

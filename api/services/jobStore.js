@@ -24,3 +24,8 @@ export function markDone(id) {
   const job = jobs.find(j => j.id === id);
   if (job) job.status = "done";
 }
+
+export function markFailed(id) {
+  const job = jobs.find(j => j.id === id);
+  if (job) job.status = "failed";
+}
