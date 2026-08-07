@@ -1,3 +1,12 @@
 runxr-runner/workspace/
 runxr-runner/repos/
 node_modules/
+data/
+runxr-runner/logs/
+runxr-runner/jobs/
+runxr-runner/artifacts/
+*.pyc
+__pycache__/
+.env
+.runxr-dev.*.log
+.cloudflared.*.log

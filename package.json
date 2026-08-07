@@ -1,11 +1,14 @@
 {
   "name": "runxr",
   "version": "1.0.0",
-  "description": "",
+  "description": "A self-hosted CI/CD automation engine for GitHub events.",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "setup": "node scripts/setup.mjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "keywords": [],
   "author": "",

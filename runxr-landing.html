@@ -115,6 +115,7 @@
       background: #0d1117; border: 1px solid var(--border2); border-radius: 12px; overflow: hidden;
       box-shadow: 0 30px 80px rgba(0,0,0,0.8);
       font-family: var(--mono);
+      height: 466px; display: flex; flex-direction: column;
     }
 
     .terminal-topbar {
@@ -144,7 +145,14 @@
     .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
     .tm-status.running .status-dot { animation: pulse 1.2s ease infinite; }
 
-    .log-area { min-height: 280px; overflow: hidden; }
+    .log-area {
+      flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+      padding: 8px 0 14px; scrollbar-color: #30363d #0d1117; scrollbar-width: thin;
+    }
+    .log-area::-webkit-scrollbar { width: 8px; }
+    .log-area::-webkit-scrollbar-track { background: #0d1117; }
+    .log-area::-webkit-scrollbar-thumb { background: #30363d; border: 2px solid #0d1117; border-radius: 8px; }
+    .log-area::-webkit-scrollbar-thumb:hover { background: #484f58; }
 
     .log-row {
       display: grid; grid-template-columns: 90px 1fr;
@@ -300,6 +308,7 @@
       .hero-actions { flex-direction: column; align-items: flex-start; width: 100%; }
       .btn-red, .btn-ghost { width: 100%; justify-content: center; padding: 14px 20px; }
 
+      .terminal { height: 430px; }
       .terminal-body { font-size: 11px; padding: 14px 16px; }
       .terminal-name { display: none; }
 
@@ -326,8 +335,8 @@
 <nav>
   <a href="#" class="nav-logo">RUNXR</a>
   <ul class="nav-links">
-    <li><a href="https://github.com/furyengi/runxr/blob/main/README.md" target="_blank">Docs</a></li>
-    <li><a href="http://localhost:4000" target="_blank">Dashboard</a></li>
+    <li><a href="/docs">Docs</a></li>
+    <li><a href="/dashboard">Dashboard</a></li>
   </ul>
 </nav>
 
@@ -345,7 +354,7 @@
     </div>
     <p class="hero-desc">A self-hosted CI/CD runner engineered from scratch — orchestrates builds, tests, and deployments with zero vendor dependency.</p>
     <div class="hero-actions">
-      <a href="https://github.com/login/oauth/authorize" class="btn-red">
+      <a href="/auth/github" class="btn-red">
         <i class="fa-brands fa-github"></i> Login with GitHub
       </a>
       <a href="https://github.com/furyengi/runxr" target="_blank" class="btn-ghost">
@@ -373,7 +382,7 @@
           <span id="tm-status-text">Running</span>
         </div>
       </div>
-      <div class="log-area" id="log-area"></div>
+      <div class="log-area" id="log-area" aria-live="polite" aria-label="Build output"></div>
     </div>
   </div>
 </section>
@@ -531,25 +540,25 @@
         <div class="roadmap-check done"><i class="fa-solid fa-check"></i></div>
         <div class="roadmap-label"><i class="fa-solid fa-gauge-high" style="color:var(--green)"></i> Live dashboard</div>
       </div>
-      <div class="roadmap-item">
-        <div class="roadmap-check todo"><i class="fa-solid fa-clock"></i></div>
-        <div class="roadmap-label"><i class="fa-solid fa-triangle-exclamation" style="color:var(--text3)"></i> Failed job detection</div>
+      <div class="roadmap-item done">
+        <div class="roadmap-check done"><i class="fa-solid fa-check"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-triangle-exclamation" style="color:var(--green)"></i> Failed job detection</div>
       </div>
       <div class="roadmap-item">
         <div class="roadmap-check todo"><i class="fa-solid fa-clock"></i></div>
-        <div class="roadmap-label"><i class="fa-brands fa-docker" style="color:var(--text3)"></i> Docker isolated builds</div>
+        <div class="roadmap-label"><i class="fa-brands fa-docker" style="color:var(--text3)"></i> Docker isolated builds (requires Docker)</div>
       </div>
-      <div class="roadmap-item">
-        <div class="roadmap-check todo"><i class="fa-solid fa-clock"></i></div>
-        <div class="roadmap-label"><i class="fa-solid fa-database" style="color:var(--text3)"></i> Persistent database</div>
+      <div class="roadmap-item done">
+        <div class="roadmap-check done"><i class="fa-solid fa-check"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-database" style="color:var(--green)"></i> SQLite persistent database</div>
       </div>
-      <div class="roadmap-item">
-        <div class="roadmap-check todo"><i class="fa-solid fa-clock"></i></div>
-        <div class="roadmap-label"><i class="fa-solid fa-bell" style="color:var(--text3)"></i> Slack / email notifications</div>
+      <div class="roadmap-item done">
+        <div class="roadmap-check done"><i class="fa-solid fa-check"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-bell" style="color:var(--green)"></i> Slack / email notification adapters</div>
       </div>
-      <div class="roadmap-item">
-        <div class="roadmap-check todo"><i class="fa-solid fa-clock"></i></div>
-        <div class="roadmap-label"><i class="fa-solid fa-users" style="color:var(--text3)"></i> Multi-user auth + teams</div>
+      <div class="roadmap-item done">
+        <div class="roadmap-check done"><i class="fa-solid fa-check"></i></div>
+        <div class="roadmap-label"><i class="fa-solid fa-users" style="color:var(--green)"></i> GitHub user auth + team API</div>
       </div>
     </div>
   </div>
@@ -560,7 +569,7 @@
   <div class="footer-logo">RUNXR</div>
   <ul class="footer-links">
     <li><a href="https://github.com/furyengi/runxr" target="_blank"><i class="fa-brands fa-github"></i> GitHub</a></li>
-    <li><a href="https://github.com/furyengi/runxr/blob/main/README.md" target="_blank"><i class="fa-solid fa-book"></i> Docs</a></li>
+    <li><a href="/docs"><i class="fa-solid fa-book"></i> Docs</a></li>
     <li><a href="https://github.com/furyengi" target="_blank"><i class="fa-solid fa-user"></i> @furyengi</a></li>
   </ul>
   <div class="footer-copy">Built by furyengi &middot; 2025</div>
@@ -571,7 +580,7 @@
   const statusEl = document.getElementById('tm-status');
   const statusText = document.getElementById('tm-status-text');
 
-  // Each entry: [timestamp, html_message, highlight?, delay_after_ms]
+  // Demonstration build output. Live job pages will render persisted Runxr logs.
   const entries = [
     ['00:00.000', 'Starting deployment of <span class="c-white">runxr-test</span>', false, 400],
     ['00:00.120', '<span class="c-red">git clone</span> — Cloning repository...', false, 600],
@@ -598,12 +607,18 @@
   ];
 
   let i = 0;
+  let followLog = true;
+
+  logArea.addEventListener('scroll', () => {
+    followLog = logArea.scrollTop + logArea.clientHeight >= logArea.scrollHeight - 24;
+  });
 
   function addRow(ts, msg, highlight) {
     const row = document.createElement('div');
     row.className = 'log-row' + (highlight ? ' hl' : '');
     row.innerHTML = `<div class="log-ts">${ts}</div><div class="log-msg">${msg}</div>`;
     logArea.appendChild(row);
+    if (followLog) logArea.scrollTop = logArea.scrollHeight;
   }
 
   function run() {
@@ -616,16 +631,7 @@
         statusEl.className = 'tm-status success';
         statusText.textContent = 'Success';
       }
-      setTimeout(run, delay + 80);
-    } else {
-      // pause then restart
-      setTimeout(() => {
-        logArea.innerHTML = '';
-        statusEl.className = 'tm-status running';
-        statusText.textContent = 'Running';
-        i = 0;
-        run();
-      }, 3000);
+      if (i < entries.length) setTimeout(run, delay + 80);
     }
   }
 
